@@ -350,3 +350,13 @@ nav a.nav-suscribirse:hover { background: var(--cobre-claro); color: var(--marfi
 }
 
 .cerrar-dialogo button:hover { color: var(--azul-marino); }
+
+/* Notas propias */
+.etiqueta-ciberseguridad { background: #3d4f5c; }
+.nota { max-width: 46rem; }
+.nota h1 { font-size: 1.9rem; line-height: 1.2; margin: 0.6rem 0; }
+.nota > h2 { margin-top: 1.8rem; }
+.nota > p, .nota li { line-height: 1.6; }
+.nota .bajada { font-size: 1.1rem; }
+.nota table { width: 100%; border-collapse: collapse; }
+.nota th, .nota td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd; }

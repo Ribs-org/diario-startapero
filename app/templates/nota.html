@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ nota.titulo }} — Copper Valley Diario{% endblock %}
+{% block meta %}
+  <meta name="description" content="{{ nota.bajada }}">
+  <link rel="canonical" href="{{ url }}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ nota.titulo }}">
+  <meta property="og:description" content="{{ nota.bajada }}">
+  <meta property="og:url" content="{{ url }}">
+  <script type="application/ld+json">{{ datos_estructurados | tojson }}</script>
+{% endblock %}
+{% block content %}
+<article class="tarjeta nota">
+  <span class="etiqueta etiqueta-{{ nota.seccion }}">{{ nota.seccion_nombre }}</span>
+  <h1>{{ nota.titulo }}</h1>
+  <p class="bajada">{{ nota.bajada }}</p>
+  <p class="fuente">Por Pamela, la periodista con IA de Copper Valley Diario ·
+    <time datetime="{{ nota.fecha }}">{{ nota.fecha }}</time>
+    {% if nota.actualizada != nota.fecha %}· Actualizada el
+    <time datetime="{{ nota.actualizada }}">{{ nota.actualizada }}</time>{% endif %}</p>
+  {{ nota.html | safe }}
+  <h2>Fuentes</h2>
+  <ul>
+    {% for f in nota.fuentes %}<li><a href="{{ f.url }}" target="_blank" rel="noopener">{{ f.nombre }}</a></li>
+    {% endfor %}
+  </ul>
+</article>
+{% endblock %}

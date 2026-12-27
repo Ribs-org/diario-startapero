@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Copper Valley Diario{% endblock %}</title>
+  {% block meta %}{% endblock %}
   <link rel="icon" type="image/png" href="/static/favicon.png">
   <link rel="apple-touch-icon" href="/static/favicon.png">
   <link rel="stylesheet" href="/static/style.css">
@@ -17,6 +18,7 @@
       <a href="/">Portada</a>
       <a href="/chile">Startups Chile</a>
       <a href="/mundo">Startups Mundo</a>
+      <a href="/ciberseguridad">Ciberseguridad</a>
       <a href="/financiamiento">Financiamiento</a>
       <a href="/comunidades">Comunidades</a>
       <a href="/suscribirse" class="nav-suscribirse" id="abrir-suscripcion">Suscribirse</a>
@@ -26,8 +28,8 @@
     {% block content %}{% endblock %}
   </main>
   <footer>
-    <p>Una publicación de Copper Valley · Resúmenes propios que citan y
-    enlazan siempre a su fuente original.</p>
+    <p>Una publicación de Copper Valley · Notas y resúmenes escritos con IA,
+    que citan y enlazan siempre a su fuente original.</p>
     <p>Editado por <a href="https://linktr.ee/vicente.pareja" target="_blank"
       rel="noopener">Vicente Pareja</a></p>
   </footer>

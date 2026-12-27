@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
 <p class="fecha-hoy">{{ fecha_hoy }}</p>
+{% if notas %}<section>
+  <h1>Notas propias</h1>
+  {% for nota in notas %}{% include "_card_nota.html" %}{% endfor %}
+</section>{% endif %}
 <div class="portada">
   <section>
     <h1>Startups Chile</h1>

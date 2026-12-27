@@ -3,15 +3,16 @@ import mimetypes
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Form, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 import db
-from app import comunidades, financiamiento, suscripcion
+from app import comunidades, financiamiento, notas, suscripcion
 
 BASE = Path(__file__).parent
+SITIO = "https://diario-startapero.vercel.app"
 
 # El runtime de Vercel no trae el mapeo de .webp y sirve esos logos como
 # application/octet-stream; hoy el navegador los adivina, pero se romperian
@@ -50,6 +51,7 @@ def portada(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "home.html", {
         "chile": db.list_articles(conn, "chile", limit=10),
         "mundo": db.list_articles(conn, "mundo", limit=10),
+        "notas": notas.listar()[:5],
         "fecha_hoy": fecha_hoy(),
     })
 
@@ -58,6 +60,7 @@ def portada(request: Request, conn=Depends(get_db)):
 def seccion_chile(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "section.html", {
         "titulo_seccion": "Startups Chile",
+        "notas": notas.listar("chile"),
         "articulos": db.list_articles(conn, "chile", limit=30),
     })
 
@@ -66,8 +69,63 @@ def seccion_chile(request: Request, conn=Depends(get_db)):
 def seccion_mundo(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "section.html", {
         "titulo_seccion": "Startups Mundo",
+        "notas": notas.listar("mundo"),
         "articulos": db.list_articles(conn, "mundo", limit=30),
     })
+
+
+@app.get("/ciberseguridad")
+def seccion_ciberseguridad(request: Request):
+    """Solo notas propias: el robot no cubre esta sección."""
+    return templates.TemplateResponse(request, "section.html", {
+        "titulo_seccion": "Ciberseguridad",
+        "notas": notas.listar("ciberseguridad"),
+        "articulos": [],
+    })
+
+
+@app.get("/nota/{slug}")
+def pagina_nota(request: Request, slug: str):
+    nota = notas.buscar(slug)
+    if nota is None:
+        raise HTTPException(status_code=404, detail="Esa nota no existe")
+    url = f"{SITIO}/nota/{slug}"
+    diario = {"@type": "Organization", "name": "Copper Valley Diario", "url": SITIO}
+    return templates.TemplateResponse(request, "nota.html", {
+        "nota": nota,
+        "url": url,
+        "datos_estructurados": {
+            "@context": "https://schema.org",
+            "@type": "NewsArticle",
+            "headline": nota["titulo"],
+            "description": nota["bajada"],
+            "datePublished": nota["fecha"],
+            "dateModified": nota["actualizada"],
+            "inLanguage": "es-CL",
+            "mainEntityOfPage": url,
+            "author": diario,
+            "publisher": diario,
+            "citation": [f["url"] for f in nota["fuentes"]],
+        },
+    })
+
+
+@app.get("/robots.txt")
+def robots():
+    return PlainTextResponse(f"User-agent: *\nAllow: /\n\nSitemap: {SITIO}/sitemap.xml\n")
+
+
+@app.get("/sitemap.xml")
+def sitemap():
+    """Las notas propias y las secciones. Los resúmenes del robot no tienen página."""
+    paginas = ["", "/chile", "/mundo", "/ciberseguridad", "/financiamiento", "/comunidades"]
+    urls = [f"<url><loc>{SITIO}{p}</loc></url>" for p in paginas]
+    urls += [f"<url><loc>{SITIO}/nota/{n['slug']}</loc><lastmod>{n['actualizada']}</lastmod></url>"
+             for n in notas.listar()]
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           + "\n".join(urls) + "\n</urlset>\n")
+    return Response(xml, media_type="application/xml")
 
 
 @app.get("/financiamiento")

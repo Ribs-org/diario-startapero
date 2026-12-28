@@ -25,6 +25,8 @@ corrigió, y una línea `fuente: Nombre | https://…` por cada fuente. Sin fuen
 la nota no carga y los tests fallan. Las notas salen en la portada, en su
 sección y en `/sitemap.xml`.
 
+Los tests corren solos en cada PR (`.github/workflows/tests.yml`).
+
 ## Producción
 
 - **Sitio:** https://diario-startapero.vercel.app (Vercel, lee Turso)

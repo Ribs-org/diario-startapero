@@ -5,6 +5,7 @@ la página no lleva cookies ni código de terceros. No sale nada que identifique
 quien lee: ni la IP, ni el user-agent completo, ni el enlace entero de donde
 viene, ni el correo de quien se suscribe. Sin POSTHOG_KEY no se manda nada.
 """
+import asyncio
 import logging
 import os
 import re
@@ -14,7 +15,7 @@ from uuid import uuid4
 import httpx
 
 POSTHOG = "https://us.i.posthog.com/i/v0/e/"
-ESPERA = 1.0  # segundos: si PostHog no contesta, la página sale igual
+ESPERA = 1.0  # segundos en total: si PostHog no contesta, la página sale igual
 
 # Nombre en el user-agent: (empresa, para qué entra). «responder» es lo que más
 # importa: alguien le preguntó algo a la IA, y ella abrió la nota.
@@ -92,13 +93,13 @@ async def medir(request, call_next):
         evento = evento_de(request, response)
         if evento:
             nombre, datos = evento
-            await _enviar({
+            await asyncio.wait_for(_enviar({
                 "api_key": clave,
                 "event": nombre,
                 "distinct_id": str(uuid4()),  # al azar: se cuentan visitas, no personas
                 "properties": {**datos, "$process_person_profile": False,
                                "$geoip_disable": True},
-            })
+            }), ESPERA)
     except Exception as error:  # medir nunca puede botar una página
         logging.getLogger(__name__).warning("telemetría: %s", type(error).__name__)
     return response

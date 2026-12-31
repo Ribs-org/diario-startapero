@@ -1,4 +1,6 @@
+import asyncio
 import json
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -109,3 +111,14 @@ def test_una_procedencia_mal_escrita_no_bota_la_pagina(cliente, enviados):
     r = cliente.get("/ciberseguridad", headers={"user-agent": PERSONA, "referer": "http://[mal"})
     assert r.status_code == 200
     assert "$referring_domain" not in enviados[0]["properties"]
+
+
+def test_si_posthog_se_demora_la_pagina_no_lo_espera(cliente, enviados, monkeypatch):
+    async def lento(cuerpo):
+        await asyncio.sleep(5)
+
+    monkeypatch.setattr(telemetria, "_enviar", lento)
+    monkeypatch.setattr(telemetria, "ESPERA", 0.05)
+    inicio = time.monotonic()
+    assert cliente.get("/ciberseguridad", headers={"user-agent": PERSONA}).status_code == 200
+    assert time.monotonic() - inicio < 2

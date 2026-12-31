@@ -107,3 +107,12 @@ def test_tarjeta_enlaza_a_la_fuente(tmp_path, monkeypatch):
     r = client.get("/chile")
     assert 'href="https://ej.cl/1"' in r.text
     assert "Ejemplo CL" in r.text
+
+
+def test_una_nota_oculta_no_sale_en_la_portada_ni_en_su_seccion(tmp_path, monkeypatch):
+    client = cliente_con_datos(tmp_path, monkeypatch)
+    from app import notas
+    monkeypatch.setattr(notas, "ocultas", lambda: ["https://ej.cl/1", "https://ej.cl/no-existe"])
+    for pagina in ("/", "/chile"):
+        assert "Titular chileno" not in client.get(pagina).text
+    assert "Titular mundial" in client.get("/").text

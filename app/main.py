@@ -50,8 +50,8 @@ def favicon():
 @app.get("/")
 def portada(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "home.html", {
-        "chile": db.list_articles(conn, "chile", limit=10),
-        "mundo": db.list_articles(conn, "mundo", limit=10),
+        "chile": db.list_articles(conn, "chile", limit=10, sin=notas.ocultas()),
+        "mundo": db.list_articles(conn, "mundo", limit=10, sin=notas.ocultas()),
         "notas": notas.listar()[:5],
         "fecha_hoy": fecha_hoy(),
     })
@@ -62,7 +62,7 @@ def seccion_chile(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "section.html", {
         "titulo_seccion": "Startups Chile",
         "notas": notas.listar("chile"),
-        "articulos": db.list_articles(conn, "chile", limit=30),
+        "articulos": db.list_articles(conn, "chile", limit=30, sin=notas.ocultas()),
     })
 
 
@@ -71,7 +71,7 @@ def seccion_mundo(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "section.html", {
         "titulo_seccion": "Startups Mundo",
         "notas": notas.listar("mundo"),
-        "articulos": db.list_articles(conn, "mundo", limit=30),
+        "articulos": db.list_articles(conn, "mundo", limit=30, sin=notas.ocultas()),
     })
 
 

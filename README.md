@@ -50,9 +50,10 @@ robots se reconocen por el nombre que declaran, y ese nombre se puede falsear.
   corrida manual: pestaña Actions → "Scraper diario" → Run workflow.
 - **Base de datos:** Turso (`copper-valley-news`). Credenciales: secrets del
   repo (Actions) y environment variables (Vercel).
-- **Despublicar una nota:** en https://app.turso.tech → la BD → SQL console:
-  `UPDATE articles SET estado = 'hidden' WHERE url_original = '...';`
-- **Ver los suscriptores del newsletter:** misma SQL console:
+- **Ocultar una nota del robot:** una línea en `app/notas/ocultas.md`, con el
+  enlace de su fuente y por qué. Para volver a mostrarla, se borra la línea.
+- **Ver los suscriptores del newsletter:** en https://app.turso.tech → la BD →
+  SQL console:
   `SELECT nombre, email, fecha_alta, origen FROM suscriptores ORDER BY id DESC;`
   (`origen` dice si el alta vino del modal o de la página `/suscribirse`).
 

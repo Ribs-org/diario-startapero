@@ -27,6 +27,22 @@ sección y en `/sitemap.xml`.
 
 Los tests corren solos en cada PR (`.github/workflows/tests.yml`).
 
+## Telemetría
+
+`app/telemetria.py` cuenta en el servidor y manda a PostHog, si existe la
+variable `POSTHOG_KEY` (la clave pública del proyecto, solo en Production):
+
+| Evento | Qué cuenta |
+|---|---|
+| `$pageview` | Una página abierta por una persona |
+| `lectura_ia` | Una página leída por un robot de IA: `robot`, `empresa` y `uso` (`responder`, `buscar` o `entrenar`) |
+| `lectura_robot` | Los demás robots |
+| `suscripcion` | Un alta al newsletter que salió bien: `origen` |
+
+Cada evento lleva la ruta y, si se sabe, el dominio de donde viene, `utm_source`
+y el país. No lleva IP, cookies ni correos. Cuenta visitas, no personas. Los
+robots se reconocen por el nombre que declaran, y ese nombre se puede falsear.
+
 ## Producción
 
 - **Sitio:** https://diario-startapero.vercel.app (Vercel, lee Turso)

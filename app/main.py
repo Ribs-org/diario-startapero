@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 import db
-from app import comunidades, financiamiento, notas, suscripcion
+from app import comunidades, financiamiento, notas, suscripcion, telemetria
 
 BASE = Path(__file__).parent
 SITIO = "https://diario-startapero.vercel.app"
@@ -20,6 +20,7 @@ SITIO = "https://diario-startapero.vercel.app"
 mimetypes.add_type("image/webp", ".webp")
 
 app = FastAPI(title="Copper Valley Diario")
+app.middleware("http")(telemetria.medir)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
 
@@ -177,6 +178,7 @@ def alta_suscriptor(request: Request, nombre: str = Form(""), email: str = Form(
         fecha_alta=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         origen=suscripcion.normalizar_origen(origen),
     )
+    request.state.evento = ("suscripcion", {"origen": suscripcion.normalizar_origen(origen)})
     return _respuesta_alta(request, True, MENSAJE_ALTA_OK)
 
 

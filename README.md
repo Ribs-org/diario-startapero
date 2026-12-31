@@ -16,6 +16,17 @@ newsletter, y la página `/suscribirse` muestra el mismo formulario para
 compartir por enlace. Ambos guardan nombre y correo en la tabla
 `suscriptores`. Por ahora solo se junta la lista: el diario no envía correos.
 
+## Notas propias
+
+Cada nota es un archivo en `app/notas/`, y su nombre es su dirección:
+`mi-nota.md` sale en `/nota/mi-nota`. La cabecera lleva `titulo`, `bajada`,
+`seccion` (`chile`, `mundo` o `ciberseguridad`), `fecha`, `actualizada` si se
+corrigió, y una línea `fuente: Nombre | https://…` por cada fuente. Sin fuentes,
+la nota no carga y los tests fallan. Las notas salen en la portada, en su
+sección y en `/sitemap.xml`.
+
+Los tests corren solos en cada PR (`.github/workflows/tests.yml`).
+
 ## Producción
 
 - **Sitio:** https://diario-startapero.vercel.app (Vercel, lee Turso)

@@ -2,6 +2,7 @@
 {% block title %}{{ titulo_seccion }} — Copper Valley Diario{% endblock %}
 {% block content %}
 <h1>{{ titulo_seccion }}</h1>
-{% for articulo in articulos %}{% include "_card.html" %}
-{% else %}<p class="vacio">Aún no hay noticias en esta sección.</p>{% endfor %}
+{% for nota in notas %}{% include "_card_nota.html" %}{% endfor %}
+{% for articulo in articulos %}{% include "_card.html" %}{% endfor %}
+{% if not notas and not articulos %}<p class="vacio">Aún no hay noticias en esta sección.</p>{% endif %}
 {% endblock %}

@@ -84,6 +84,23 @@ h1 {
   padding-bottom: 0.3rem;
 }
 
+/* El título de cada bloque: se ve igual que un h1, pero la página lleva uno solo. */
+h2.seccion {
+  color: var(--azul-marino);
+  font-size: 2em;
+  margin: 0.67em 0;
+  border-bottom: 2px solid var(--cobre);
+  padding-bottom: 0.3rem;
+}
+
+h1.lema {
+  text-align: center;
+  font-size: 1.15rem;
+  border-bottom: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
 .tarjeta {
   background: #fff;
   border: 1px solid #e3ded7;
@@ -95,7 +112,7 @@ h1 {
 
 .tarjeta:hover { border-top-color: var(--cobre-claro); }
 
-.tarjeta h2 {
+.tarjeta > h2, .tarjeta > h3 {
   color: var(--azul-marino);
   margin: 0.4rem 0;
   font-size: 1.25rem;
@@ -192,6 +209,7 @@ h2.grupo {
 }
 
 .ficha-nombre {
+  margin: 0;
   color: var(--azul-marino);
   font-size: 1.1rem;
   font-weight: bold;
@@ -206,7 +224,7 @@ h2.grupo {
   margin: 0.15rem 0 0.5rem;
 }
 
-.ficha-descripcion { font-size: 0.9rem; line-height: 1.5; }
+.ficha-descripcion { font-size: 0.9rem; line-height: 1.5; margin: 0; }
 
 .nota {
   color: var(--gris-acero);
@@ -353,7 +371,14 @@ nav a.nav-suscribirse:hover { background: var(--cobre-claro); color: var(--marfi
 
 /* Notas propias */
 .etiqueta-ciberseguridad { background: #3d4f5c; }
-.nota { max-width: 46rem; }
+/* `.nota` es también la letra chica de los directorios: aquí se lee normal. */
+article.nota {
+  max-width: 46rem;
+  margin: 0 auto 1.25rem;
+  color: inherit;
+  font-size: 1rem;
+  font-style: normal;
+}
 .nota h1 { font-size: 1.9rem; line-height: 1.2; margin: 0.6rem 0; }
 .nota > h2 { margin-top: 1.8rem; }
 .nota > p, .nota li { line-height: 1.6; }

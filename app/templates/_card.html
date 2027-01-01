@@ -1,8 +1,10 @@
-<article class="tarjeta">
+{# data-nosnippet: son resúmenes de otros medios, y el robot se puede equivocar.
+   Los buscadores no los usan como si fueran la respuesta del diario. #}
+<article class="tarjeta" data-nosnippet>
   <span class="etiqueta etiqueta-{{ articulo['seccion'] }}">
     {{ 'Startups Chile' if articulo['seccion'] == 'chile' else 'Startups Mundo' }}
   </span>
-  <h2>{{ articulo['titulo'] }}</h2>
+  <{{ titular or "h2" }}>{{ articulo['titulo'] }}</{{ titular or "h2" }}>
   <p class="resumen">{{ articulo['resumen'] }}</p>
   <p class="fuente">Fuente:
     <a href="{{ articulo['url_original'] }}" target="_blank" rel="noopener">{{ articulo['fuente'] }}</a>

@@ -23,9 +23,49 @@ Cada nota es un archivo en `app/notas/`, y su nombre es su dirección:
 `seccion` (`chile`, `mundo` o `ciberseguridad`), `fecha`, `actualizada` si se
 corrigió, y una línea `fuente: Nombre | https://…` por cada fuente. Sin fuentes,
 la nota no carga y los tests fallan. Las notas salen en la portada, en su
-sección y en `/sitemap.xml`.
+sección, en `/sitemap.xml` y en `/feed.xml`.
 
 Los tests corren solos en cada PR (`.github/workflows/tests.yml`).
+
+## Que nos encuentren los buscadores y las IA
+
+Una IA cita lo que su buscador ya encontró. Por eso lo que importa aquí es que
+se enteren de cada nota y que la entiendan. Está en `app/buscadores.py`:
+
+- **`/sitemap.xml`**: las páginas y las notas propias. Las de los últimos dos
+  días llevan además los datos que pide Google Noticias.
+- **`/feed.xml`**: las notas propias completas, en Atom.
+- **Aviso al publicar:** cuando Vercel termina un despliegue,
+  `.github/workflows/avisar-buscadores.yml` le manda a
+  [IndexNow](https://www.indexnow.org/documentation) las páginas que cambiaron.
+  Lo usan Bing y otros; Google no. A mano, con todas las páginas: Actions →
+  "Avisar a los buscadores", o `python -m scripts.avisar_buscadores --todas`.
+- **Los resúmenes del robot llevan `data-nosnippet`:** se ven igual, pero los
+  buscadores no los usan como si fueran la respuesta del diario.
+- **Cada página tiene su título, su descripción y un solo `h1`.** Hay un test.
+- **Google Search Console y Bing Webmaster Tools:** el código de cada uno va en
+  las variables `GOOGLE_VERIFICACION` y `BING_VERIFICACION` de Vercel.
+
+No hay `llms.txt` ni copias en Markdown, a propósito: Google dice que no los
+usa, y en un estudio de 137.000 sitios el 97% de los `llms.txt` no recibió ni una
+visita en un mes ([Google](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide),
+[Ahrefs](https://ahrefs.com/blog/llmstxt-study/)).
+
+## Telemetría
+
+`app/telemetria.py` cuenta en el servidor y manda a PostHog, si existe la
+variable `POSTHOG_KEY` (la clave pública del proyecto, solo en Production):
+
+| Evento | Qué cuenta |
+|---|---|
+| `$pageview` | Una página abierta por una persona |
+| `lectura_ia` | Una página leída por un robot de IA: `robot`, `empresa` y `uso` (`responder`, `buscar` o `entrenar`) |
+| `lectura_robot` | Los demás robots |
+| `suscripcion` | Un alta al newsletter que salió bien: `origen` |
+
+Cada evento lleva la ruta y, si se sabe, el dominio de donde viene, `utm_source`
+y el país. No lleva IP, cookies ni correos. Cuenta visitas, no personas. Los
+robots se reconocen por el nombre que declaran, y ese nombre se puede falsear.
 
 ## Producción
 
@@ -34,9 +74,10 @@ Los tests corren solos en cada PR (`.github/workflows/tests.yml`).
   corrida manual: pestaña Actions → "Scraper diario" → Run workflow.
 - **Base de datos:** Turso (`copper-valley-news`). Credenciales: secrets del
   repo (Actions) y environment variables (Vercel).
-- **Despublicar una nota:** en https://app.turso.tech → la BD → SQL console:
-  `UPDATE articles SET estado = 'hidden' WHERE url_original = '...';`
-- **Ver los suscriptores del newsletter:** misma SQL console:
+- **Ocultar una nota del robot:** una línea en `app/notas/ocultas.md`, con el
+  enlace de su fuente y por qué. Para volver a mostrarla, se borra la línea.
+- **Ver los suscriptores del newsletter:** en https://app.turso.tech → la BD →
+  SQL console:
   `SELECT nombre, email, fecha_alta, origen FROM suscriptores ORDER BY id DESC;`
   (`origen` dice si el alta vino del modal o de la página `/suscribirse`).
 

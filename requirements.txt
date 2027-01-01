@@ -8,3 +8,4 @@ anthropic
 pytest
 python-multipart
 markdown
+tzdata

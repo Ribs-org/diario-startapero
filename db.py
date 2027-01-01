@@ -142,12 +142,16 @@ def insert_article(conn, *, url_original, fuente, titulo, resumen, seccion,
     conn.commit()
 
 
-def list_articles(conn, seccion=None, limit=30):
+def list_articles(conn, seccion=None, limit=30, sin=()):
+    """Los del robot, el más nuevo primero. `sin`: los enlaces que no se muestran."""
     query = "SELECT * FROM articles WHERE estado = 'published'"
     params = []
     if seccion:
         query += " AND seccion = ?"
         params.append(seccion)
+    if sin:
+        query += f" AND url_original NOT IN ({', '.join('?' * len(sin))})"
+        params.extend(sin)
     query += " ORDER BY fecha_publicacion DESC, id DESC LIMIT ?"
     params.append(limit)
     return _filas_como_dicts(conn.execute(query, params))

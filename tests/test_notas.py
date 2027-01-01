@@ -73,3 +73,24 @@ def test_la_nota_sale_en_portada_seccion_y_sitemap(client):
 def test_robots_apunta_al_sitemap(client):
     r = client.get("/robots.txt")
     assert "/sitemap.xml" in r.text
+
+
+def test_ocultas_no_es_una_nota_y_da_los_enlaces(tmp_path):
+    (tmp_path / "ocultas.md").write_text("Las que no se muestran.\n\n- https://ej.cl/1 — Fechas mal.\n", encoding="utf-8")
+    assert notas.listar(carpeta=tmp_path) == []
+    assert notas.ocultas(tmp_path) == ["https://ej.cl/1"]
+
+
+def test_sin_la_lista_no_se_oculta_nada(tmp_path):
+    assert notas.ocultas(tmp_path) == []
+
+
+@pytest.mark.parametrize("linea", ["- https://ej.cl/1", "https://ej.cl/1 — sin guion", "- ej.cl/1 — sin https", "* https://ej.cl/1 — asterisco"])
+def test_una_linea_mal_escrita_es_un_error(tmp_path, linea):
+    (tmp_path / "ocultas.md").write_text(linea + "\n", encoding="utf-8")
+    with pytest.raises(notas.NotaInvalida):
+        notas.ocultas(tmp_path)
+
+
+def test_la_lista_del_diario_esta_bien_escrita():
+    assert all(e.startswith("https://") for e in notas.ocultas())

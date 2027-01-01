@@ -4,7 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Copper Valley Diario{% endblock %}</title>
-  {% block meta %}{% endblock %}
+  <meta name="description" content="{% block descripcion %}Startups y ciberseguridad en Chile: leyes, fondos, inversión y alertas, explicadas en simple y con enlace a la fuente original.{% endblock %}">
+  <link rel="canonical" href="{{ SITIO }}{{ request.url.path }}">
+  <link rel="alternate" type="application/atom+xml" title="Copper Valley Diario" href="{{ SITIO }}/feed.xml">
+  <meta property="og:site_name" content="Copper Valley Diario">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:type" content="{% block og_tipo %}website{% endblock %}">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ self.descripcion() }}">
+  <meta property="og:url" content="{{ SITIO }}{{ request.url.path }}">
+  <meta property="og:image" content="{{ SITIO }}/static/logo.png">
+  {% for nombre, codigo in verificacion.items() if codigo %}<meta name="{{ nombre }}" content="{{ codigo }}">
+  {% endfor %}{% if datos_estructurados %}<script type="application/ld+json">{{ datos_estructurados | tojson }}</script>{% endif %}
   <link rel="icon" type="image/png" href="/static/favicon.png">
   <link rel="apple-touch-icon" href="/static/favicon.png">
   <link rel="stylesheet" href="/static/style.css">
@@ -31,7 +42,8 @@
     <p>Una publicación de Copper Valley · Notas y resúmenes escritos con IA,
     que citan y enlazan siempre a su fuente original.</p>
     <p>Editado por <a href="https://linktr.ee/vicente.pareja" target="_blank"
-      rel="noopener">Vicente Pareja</a></p>
+      rel="noopener">Vicente Pareja</a> · <a href="/quienes-somos">Quiénes somos y cómo trabajamos</a>
+      · <a href="/feed.xml">RSS</a></p>
   </footer>
 
   {# La página /suscribirse ya muestra el formulario: no necesita el modal. #}

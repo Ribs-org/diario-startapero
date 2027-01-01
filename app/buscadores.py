@@ -1,4 +1,4 @@
-"""Lo que leen los buscadores y las IA: el sitemap, el feed y el aviso de IndexNow.
+"""Lo que leen los buscadores y las IA: el sitemap y el feed.
 
 Una IA cita lo que su buscador ya encontró, así que aquí lo importante es que se
 enteren de cada nota apenas sale. Solo van las notas propias: los resúmenes del
@@ -11,10 +11,6 @@ from zoneinfo import ZoneInfo
 SITIO = "https://diario-startapero.vercel.app"
 NOMBRE = "Copper Valley Diario"
 CHILE = ZoneInfo("America/Santiago")
-
-# No es un secreto: IndexNow pide publicarla en /<clave>.txt para comprobar que
-# quien avisa es dueño del sitio. https://www.indexnow.org/documentation
-CLAVE_INDEXNOW = "cb0ae2a8e3760d7e2b8c4140753f05a1"
 
 PAGINAS = ["/", "/chile", "/mundo", "/ciberseguridad", "/financiamiento",
            "/comunidades", "/quienes-somos"]

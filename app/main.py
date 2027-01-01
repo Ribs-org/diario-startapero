@@ -25,11 +25,10 @@ app.middleware("http")(telemetria.medir)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
 templates.env.globals["SITIO"] = SITIO
-# Códigos con que Google y Bing comprueban de quién es el sitio. Salen en la
-# página: no son secretos.
+# Código con que Google comprueba de quién es el sitio. Sale en la página: no es
+# un secreto.
 templates.env.globals["verificacion"] = {
     "google-site-verification": os.environ.get("GOOGLE_VERIFICACION"),
-    "msvalidate.01": os.environ.get("BING_VERIFICACION"),
 }
 
 DIARIO = {
@@ -150,11 +149,6 @@ def sitemap():
 @app.get("/feed.xml")
 def feed():
     return Response(buscadores.feed(notas.listar()), media_type="application/atom+xml")
-
-
-@app.get(f"/{buscadores.CLAVE_INDEXNOW}.txt")
-def clave_indexnow():
-    return PlainTextResponse(buscadores.CLAVE_INDEXNOW)
 
 
 @app.get("/quienes-somos")

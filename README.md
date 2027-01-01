@@ -35,16 +35,11 @@ se enteren de cada nota y que la entiendan. Está en `app/buscadores.py`:
 - **`/sitemap.xml`**: las páginas y las notas propias. Las de los últimos dos
   días llevan además los datos que pide Google Noticias.
 - **`/feed.xml`**: las notas propias completas, en Atom.
-- **Aviso al publicar:** cuando Vercel termina un despliegue,
-  `.github/workflows/avisar-buscadores.yml` le manda a
-  [IndexNow](https://www.indexnow.org/documentation) las páginas que cambiaron.
-  Lo usan Bing y otros; Google no. A mano, con todas las páginas: Actions →
-  "Avisar a los buscadores", o `python -m scripts.avisar_buscadores --todas`.
 - **Los resúmenes del robot llevan `data-nosnippet`:** se ven igual, pero los
   buscadores no los usan como si fueran la respuesta del diario.
 - **Cada página tiene su título, su descripción y un solo `h1`.** Hay un test.
-- **Google Search Console y Bing Webmaster Tools:** el código de cada uno va en
-  las variables `GOOGLE_VERIFICACION` y `BING_VERIFICACION` de Vercel.
+- **Google Search Console:** su código va en la variable `GOOGLE_VERIFICACION` de
+  Vercel.
 
 No hay `llms.txt` ni copias en Markdown, a propósito: Google dice que no los
 usa, y en un estudio de 137.000 sitios el 97% de los `llms.txt` no recibió ni una

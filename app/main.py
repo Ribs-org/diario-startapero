@@ -1,6 +1,7 @@
 """Web de Copper Valley Diario: solo lee de SQLite."""
 import mimetypes
-from datetime import date, datetime, timezone
+import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
@@ -9,10 +10,10 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 import db
-from app import comunidades, financiamiento, notas, suscripcion, telemetria
+from app import buscadores, comunidades, financiamiento, notas, suscripcion, telemetria
+from app.buscadores import SITIO
 
 BASE = Path(__file__).parent
-SITIO = "https://diario-startapero.vercel.app"
 
 # El runtime de Vercel no trae el mapeo de .webp y sirve esos logos como
 # application/octet-stream; hoy el navegador los adivina, pero se romperian
@@ -23,13 +24,29 @@ app = FastAPI(title="Copper Valley Diario")
 app.middleware("http")(telemetria.medir)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
+templates.env.globals["SITIO"] = SITIO
+# Códigos con que Google y Bing comprueban de quién es el sitio. Salen en la
+# página: no son secretos.
+templates.env.globals["verificacion"] = {
+    "google-site-verification": os.environ.get("GOOGLE_VERIFICACION"),
+    "msvalidate.01": os.environ.get("BING_VERIFICACION"),
+}
+
+DIARIO = {
+    "@type": "NewsMediaOrganization",
+    "@id": f"{SITIO}/#diario",
+    "name": buscadores.NOMBRE,
+    "url": f"{SITIO}/",
+    "logo": f"{SITIO}/static/logo.png",
+    "publishingPrinciples": f"{SITIO}/quienes-somos",
+}
 
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
          "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 
 
 def fecha_hoy():
-    hoy = date.today()
+    hoy = buscadores.hoy()
     return f"{hoy.day} de {MESES[hoy.month - 1]} de {hoy.year}"
 
 
@@ -54,6 +71,12 @@ def portada(request: Request, conn=Depends(get_db)):
         "mundo": db.list_articles(conn, "mundo", limit=10, sin=notas.ocultas()),
         "notas": notas.listar()[:5],
         "fecha_hoy": fecha_hoy(),
+        "datos_estructurados": {
+            "@context": "https://schema.org",
+            "@graph": [DIARIO, {"@type": "WebSite", "name": buscadores.NOMBRE,
+                                "url": f"{SITIO}/", "inLanguage": "es-CL",
+                                "publisher": {"@id": DIARIO["@id"]}}],
+        },
     })
 
 
@@ -61,6 +84,7 @@ def portada(request: Request, conn=Depends(get_db)):
 def seccion_chile(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "section.html", {
         "titulo_seccion": "Startups Chile",
+        "descripcion": "Startups en Chile: leyes, fondos, inversión y rondas, con notas propias que enlazan siempre a su fuente original.",
         "notas": notas.listar("chile"),
         "articulos": db.list_articles(conn, "chile", limit=30, sin=notas.ocultas()),
     })
@@ -70,6 +94,7 @@ def seccion_chile(request: Request, conn=Depends(get_db)):
 def seccion_mundo(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "section.html", {
         "titulo_seccion": "Startups Mundo",
+        "descripcion": "Startups en el mundo: qué está pasando y qué significa para quien emprende en Chile.",
         "notas": notas.listar("mundo"),
         "articulos": db.list_articles(conn, "mundo", limit=30, sin=notas.ocultas()),
     })
@@ -80,6 +105,7 @@ def seccion_ciberseguridad(request: Request):
     """Solo notas propias: el robot no cubre esta sección."""
     return templates.TemplateResponse(request, "section.html", {
         "titulo_seccion": "Ciberseguridad",
+        "descripcion": "Ciberseguridad explicada en simple: fallas, ataques y leyes, a quién afectan y qué hay que hacer, con sus fuentes.",
         "notas": notas.listar("ciberseguridad"),
         "articulos": [],
     })
@@ -91,10 +117,9 @@ def pagina_nota(request: Request, slug: str):
     if nota is None:
         raise HTTPException(status_code=404, detail="Esa nota no existe")
     url = f"{SITIO}/nota/{slug}"
-    diario = {"@type": "Organization", "name": "Copper Valley Diario", "url": SITIO}
     return templates.TemplateResponse(request, "nota.html", {
         "nota": nota,
-        "url": url,
+        "otras": [n for n in notas.listar() if n["slug"] != slug][:3],
         "datos_estructurados": {
             "@context": "https://schema.org",
             "@type": "NewsArticle",
@@ -104,8 +129,9 @@ def pagina_nota(request: Request, slug: str):
             "dateModified": nota["actualizada"],
             "inLanguage": "es-CL",
             "mainEntityOfPage": url,
-            "author": diario,
-            "publisher": diario,
+            "articleSection": nota["seccion_nombre"],
+            "author": DIARIO,
+            "publisher": DIARIO,
             "citation": [f["url"] for f in nota["fuentes"]],
         },
     })
@@ -118,15 +144,22 @@ def robots():
 
 @app.get("/sitemap.xml")
 def sitemap():
-    """Las notas propias y las secciones. Los resúmenes del robot no tienen página."""
-    paginas = ["", "/chile", "/mundo", "/ciberseguridad", "/financiamiento", "/comunidades"]
-    urls = [f"<url><loc>{SITIO}{p}</loc></url>" for p in paginas]
-    urls += [f"<url><loc>{SITIO}/nota/{n['slug']}</loc><lastmod>{n['actualizada']}</lastmod></url>"
-             for n in notas.listar()]
-    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-           + "\n".join(urls) + "\n</urlset>\n")
-    return Response(xml, media_type="application/xml")
+    return Response(buscadores.sitemap(notas.listar()), media_type="application/xml")
+
+
+@app.get("/feed.xml")
+def feed():
+    return Response(buscadores.feed(notas.listar()), media_type="application/atom+xml")
+
+
+@app.get(f"/{buscadores.CLAVE_INDEXNOW}.txt")
+def clave_indexnow():
+    return PlainTextResponse(buscadores.CLAVE_INDEXNOW)
+
+
+@app.get("/quienes-somos")
+def quienes_somos(request: Request):
+    return templates.TemplateResponse(request, "quienes_somos.html", {})
 
 
 @app.get("/financiamiento")

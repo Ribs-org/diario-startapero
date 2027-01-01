@@ -1,6 +1,6 @@
 <article class="tarjeta">
   <span class="etiqueta etiqueta-{{ nota.seccion }}">{{ nota.seccion_nombre }}</span>
-  <h2><a href="/nota/{{ nota.slug }}">{{ nota.titulo }}</a></h2>
+  <{{ titular or "h2" }}><a href="/nota/{{ nota.slug }}">{{ nota.titulo }}</a></{{ titular or "h2" }}>
   <p class="resumen">{{ nota.bajada }}</p>
   <p class="fuente">Nota propia · {{ nota.fecha }}</p>
 </article>

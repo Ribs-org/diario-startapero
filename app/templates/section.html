@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ titulo_seccion }} — Copper Valley Diario{% endblock %}
+{% block descripcion %}{{ descripcion }}{% endblock %}
 {% block content %}
 <h1>{{ titulo_seccion }}</h1>
 {% for nota in notas %}{% include "_card_nota.html" %}{% endfor %}

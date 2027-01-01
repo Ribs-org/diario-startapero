@@ -44,7 +44,10 @@ def cliente(tmp_path):
     (CHATGPT, "lectura_ia", "responder"),
     ("Mozilla/5.0 (compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot)", "lectura_ia", "buscar"),
     ("Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)", "lectura_ia", "entrenar"),
-    ("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "lectura_robot", None),
+    ("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "lectura_ia", "buscar"),
+    ("Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)", "lectura_ia", "buscar"),
+    ("meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)", "lectura_ia", "entrenar"),
+    ("Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)", "lectura_robot", None),
     ("curl/8.5.0", "lectura_robot", None),
     ("", "lectura_robot", None),
 ])

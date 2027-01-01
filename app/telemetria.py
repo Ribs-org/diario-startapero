@@ -22,6 +22,10 @@ ESPERA = 1.0  # segundos en total: si PostHog no contesta, la página sale igual
 # https://developers.openai.com/api/docs/bots
 # https://docs.perplexity.ai/guides/bots
 # https://support.claude.com/en/articles/8896518
+# https://docs.mistral.ai/robots
+# https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers
+# https://duckduckgo.com/duckduckgo-help-pages/results/duckassistbot
+# https://search.brave.com/help/brave-search-crawler
 ROBOTS_IA = {
     "ChatGPT-User": ("OpenAI", "responder"),
     "OAI-SearchBot": ("OpenAI", "buscar"),
@@ -31,6 +35,18 @@ ROBOTS_IA = {
     "ClaudeBot": ("Anthropic", "entrenar"),
     "Perplexity-User": ("Perplexity", "responder"),
     "PerplexityBot": ("Perplexity", "buscar"),
+    # Bing le da resultados a Copilot, a DuckDuckGo y a una parte de ChatGPT, y
+    # Googlebot, a los resúmenes con IA de Google. Brave, a una parte de Claude.
+    "bingbot": ("Microsoft", "buscar"),
+    "Googlebot": ("Google", "buscar"),
+    "BraveSearchBot": ("Brave", "buscar"),
+    "DuckAssistBot": ("DuckDuckGo", "responder"),
+    "Meta-WebIndexer": ("Meta", "buscar"),
+    "Meta-ExternalFetcher": ("Meta", "responder"),
+    "Meta-ExternalAgent": ("Meta", "entrenar"),
+    "MistralAI-User": ("Mistral", "responder"),
+    "MistralAI-Index": ("Mistral", "buscar"),
+    "MistralAI-Training": ("Mistral", "entrenar"),
 }
 OTRO_ROBOT = re.compile(r"bot|crawl|spider|slurp|preview|externalhit|headless|monitor", re.I)
 UTM = re.compile(r"[\w.-]{1,40}")

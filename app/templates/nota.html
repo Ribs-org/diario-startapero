@@ -1,20 +1,14 @@
 {% extends "base.html" %}
 {% block title %}{{ nota.titulo }} — Copper Valley Diario{% endblock %}
-{% block meta %}
-  <meta name="description" content="{{ nota.bajada }}">
-  <link rel="canonical" href="{{ url }}">
-  <meta property="og:type" content="article">
-  <meta property="og:title" content="{{ nota.titulo }}">
-  <meta property="og:description" content="{{ nota.bajada }}">
-  <meta property="og:url" content="{{ url }}">
-  <script type="application/ld+json">{{ datos_estructurados | tojson }}</script>
-{% endblock %}
+{% block descripcion %}{{ nota.bajada }}{% endblock %}
+{% block og_tipo %}article{% endblock %}
 {% block content %}
 <article class="tarjeta nota">
   <span class="etiqueta etiqueta-{{ nota.seccion }}">{{ nota.seccion_nombre }}</span>
   <h1>{{ nota.titulo }}</h1>
   <p class="bajada">{{ nota.bajada }}</p>
-  <p class="fuente">Por Pamela, la periodista con IA de Copper Valley Diario ·
+  <p class="fuente">Por <a href="/quienes-somos">Copper Valley Diario</a> · Escrita por Pamela,
+    nuestra periodista con IA ·
     <time datetime="{{ nota.fecha }}">{{ nota.fecha }}</time>
     {% if nota.actualizada != nota.fecha %}· Actualizada el
     <time datetime="{{ nota.actualizada }}">{{ nota.actualizada }}</time>{% endif %}</p>
@@ -25,4 +19,9 @@
     {% endfor %}
   </ul>
 </article>
+{% if otras %}<section>
+  <h2 class="seccion">Más notas</h2>
+  {% set titular = "h3" %}
+  {% for nota in otras %}{% include "_card_nota.html" %}{% endfor %}
+</section>{% endif %}
 {% endblock %}

@@ -1,18 +1,21 @@
 {% extends "base.html" %}
+{% block title %}Copper Valley Diario: startups y ciberseguridad en Chile{% endblock %}
 {% block content %}
+{% set titular = "h3" %}
+<h1 class="lema">Startups y ciberseguridad en Chile</h1>
 <p class="fecha-hoy">{{ fecha_hoy }}</p>
 {% if notas %}<section>
-  <h1>Notas propias</h1>
+  <h2 class="seccion">Notas propias</h2>
   {% for nota in notas %}{% include "_card_nota.html" %}{% endfor %}
 </section>{% endif %}
 <div class="portada">
   <section>
-    <h1>Startups Chile</h1>
+    <h2 class="seccion">Startups Chile</h2>
     {% for articulo in chile %}{% include "_card.html" %}
     {% else %}<p class="vacio">Aún no hay noticias en esta sección.</p>{% endfor %}
   </section>
   <section>
-    <h1>Startups Mundo</h1>
+    <h2 class="seccion">Startups Mundo</h2>
     {% for articulo in mundo %}{% include "_card.html" %}
     {% else %}<p class="vacio">Aún no hay noticias en esta sección.</p>{% endfor %}
   </section>

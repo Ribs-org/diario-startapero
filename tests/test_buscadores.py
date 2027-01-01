@@ -1,15 +1,13 @@
-"""Lo que leen los buscadores y las IA: etiquetas, sitemap, feed e IndexNow."""
+"""Lo que leen los buscadores y las IA: etiquetas, sitemap y feed."""
 import json
 import re
 from datetime import timedelta
 from xml.etree import ElementTree
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from app import buscadores, notas
-from scripts import avisar_buscadores as avisar
 
 NOTA = """---
 titulo: Una "nota" & <prueba>
@@ -109,60 +107,3 @@ def test_los_resumenes_del_robot_no_se_usan_como_respuesta(client):
     html = client.get("/chile").text
     assert re.search(r"<article class=\"tarjeta\" data-nosnippet>(?:(?!</article>).)*Del robot", html, re.S)
     assert html.count("data-nosnippet") == 1  # la nota propia no la lleva
-
-
-def test_la_clave_de_indexnow_esta_en_la_raiz(client):
-    r = client.get(f"/{buscadores.CLAVE_INDEXNOW}.txt")
-    assert r.text == buscadores.CLAVE_INDEXNOW
-    assert r.headers["content-type"].startswith("text/plain")
-
-
-@pytest.mark.parametrize("archivos, rutas", [
-    (["app/notas/nueva.md"], ["/nota/nueva", "/", "/ciberseguridad"]),
-    (["app/notas/borrada.md"], ["/nota/borrada", "/", "/chile", "/mundo", "/ciberseguridad"]),
-    (["app/notas/ocultas.md"], ["/", "/chile", "/mundo"]),
-    (["app/financiamiento.py", "README.md"], ["/financiamiento"]),
-    (["app/main.py", "tests/test_web.py"], []),
-])
-def test_avisa_solo_las_paginas_que_cambiaron(client, archivos, rutas):
-    assert avisar.rutas_cambiadas(archivos) == rutas
-
-
-def cliente_falso(responder):
-    return httpx.Client(transport=httpx.MockTransport(responder))
-
-
-def test_el_aviso_lleva_lo_que_pide_indexnow():
-    vistos = []
-
-    def responder(pedido):
-        vistos.append((str(pedido.url), json.loads(pedido.content)))
-        return httpx.Response(202)
-
-    assert avisar.avisar(cliente_falso(responder), ["/nota/nueva"]) == 202
-    url, cuerpo = vistos[0]
-    assert url == "https://api.indexnow.org/indexnow"
-    assert cuerpo == {"host": "diario-startapero.vercel.app", "key": buscadores.CLAVE_INDEXNOW,
-                      "urlList": ["https://diario-startapero.vercel.app/nota/nueva"]}
-
-
-def test_si_indexnow_rechaza_el_aviso_se_nota():
-    with pytest.raises(SystemExit, match="403"):
-        avisar.avisar(cliente_falso(lambda _: httpx.Response(403)), ["/"])
-
-
-def test_no_avisa_una_nota_que_todavia_no_esta_en_linea(client):
-    faltaba = iter([404, 200])
-    pedidos = []
-
-    def responder(pedido):
-        pedidos.append(pedido.url.path)
-        es_nota = pedido.url.path.startswith("/nota/")
-        return httpx.Response(next(faltaba) if es_nota else 200)
-
-    avisar.esperar_en_linea(cliente_falso(responder), ["/nota/nueva", "/nota/borrada"], pausa=0)
-    assert pedidos.count("/nota/nueva") == 2
-    assert "/nota/borrada" not in pedidos
-    with pytest.raises(SystemExit, match="/nota/nueva"):
-        avisar.esperar_en_linea(cliente_falso(lambda _: httpx.Response(404)), ["/nota/nueva"],
-                                intentos=2, pausa=0)

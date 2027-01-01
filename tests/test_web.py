@@ -98,7 +98,7 @@ def test_el_diario_lleva_la_firma_del_autor(tmp_path, monkeypatch):
     client = cliente_con_datos(tmp_path, monkeypatch)
     for ruta in ["/", "/chile", "/financiamiento", "/comunidades"]:
         r = client.get(ruta)
-        assert 'href="https://linktr.ee/vicente.pareja"' in r.text, ruta
+        assert 'href="https://vicente-pareja.cl"' in r.text, ruta
         assert "Vicente Pareja" in r.text, ruta
 
 
